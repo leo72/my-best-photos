@@ -18,7 +18,7 @@ export function SignInForm() {
     setMessage,
     isBusy,
     handleSubmit,
-    showGoogleUnavailable,
+    handleGoogleContinue,
   } = useAuthCredentialsForm({
     action: 'login',
     errorFallback: 'Sign in failed',
@@ -31,7 +31,7 @@ export function SignInForm() {
       title="Sign in"
       subtitle="Welcome back! Sign in to manage your photos."
       isGoogleBusy={isBusy}
-      onGoogleContinue={showGoogleUnavailable}
+      onGoogleContinue={() => void handleGoogleContinue()}
       footer={
         <>
           Don&apos;t have an account?{' '}

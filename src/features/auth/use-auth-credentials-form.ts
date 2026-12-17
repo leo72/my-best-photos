@@ -8,9 +8,6 @@ import {
 } from '../../infrastructure/firebase/client-errors';
 import { getSignedInPath } from './signed-in-path';
 
-const GOOGLE_UNAVAILABLE_MESSAGE =
-  'Google sign-in is not available yet. Use email and password.';
-
 type AuthSubmitAction = 'login' | 'register';
 
 interface UseAuthCredentialsFormOptions {
@@ -58,8 +55,31 @@ export function useAuthCredentialsForm({
     }
   }
 
-  function showGoogleUnavailable(): void {
-    setMessage(GOOGLE_UNAVAILABLE_MESSAGE);
+  async function handleGoogleContinue(): Promise<void> {
+    if (isBusy) {
+      return;
+    }
+
+    setIsBusy(true);
+    setMessage('');
+
+    try {
+      const nextUser = await authService.signInWithGoogle();
+
+      if (nextUser) {
+        void navigate(getSignedInPath(nextUser));
+      }
+    } catch (error) {
+      logClientError('Google sign-in failed', error);
+      setMessage(
+        getUserErrorMessage(
+          error,
+          'Could not continue with Google',
+        ),
+      );
+    } finally {
+      setIsBusy(false);
+    }
   }
 
   return {
@@ -71,6 +91,6 @@ export function useAuthCredentialsForm({
     setMessage,
     isBusy,
     handleSubmit,
-    showGoogleUnavailable,
+    handleGoogleContinue,
   };
 }

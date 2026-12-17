@@ -16,7 +16,7 @@ export function CreatePageForm() {
     message,
     isBusy,
     handleSubmit,
-    showGoogleUnavailable,
+    handleGoogleContinue,
   } = useAuthCredentialsForm({
     action: 'register',
     errorFallback: 'Could not create your page',
@@ -28,7 +28,7 @@ export function CreatePageForm() {
       title="Create your page"
       subtitle="Get started in seconds. Upload up to 10 photos and share a simple link with the world."
       isGoogleBusy={isBusy}
-      onGoogleContinue={showGoogleUnavailable}
+      onGoogleContinue={() => void handleGoogleContinue()}
       footer={
         <>
           By creating an account, you agree to our{' '}

@@ -1,17 +1,20 @@
 import {
   EmailAuthProvider,
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   onIdTokenChanged,
   reauthenticateWithCredential,
   reload,
   sendEmailVerification,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   updatePassword,
   type User,
 } from 'firebase/auth';
 
 import { firebaseAuth } from './client';
+import { getErrorCode } from './client-errors';
 
 import type {
   AuthService,
@@ -23,7 +26,23 @@ function toAuthUser(user: User): AuthUser {
     id: user.uid,
     email: user.email,
     emailVerified: user.emailVerified,
+    hasPassword: user.providerData.some(
+      (provider) =>
+        provider.providerId === EmailAuthProvider.PROVIDER_ID,
+    ),
   };
+}
+
+const DISMISSED_POPUP_ERROR_CODES: ReadonlySet<string> = new Set([
+  'auth/popup-closed-by-user',
+  'auth/cancelled-popup-request',
+  'auth/user-cancelled',
+]);
+
+function isDismissedPopup(error: unknown): boolean {
+  const code = getErrorCode(error);
+
+  return code !== null && DISMISSED_POPUP_ERROR_CODES.has(code);
 }
 
 function requireCurrentUser(): User {
@@ -69,6 +88,26 @@ export function createFirebaseAuthService(): AuthService {
       );
 
       return toAuthUser(credential.user);
+    },
+
+    async signInWithGoogle(): Promise<AuthUser | null> {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+
+      try {
+        const credential = await signInWithPopup(
+          firebaseAuth,
+          provider,
+        );
+
+        return toAuthUser(credential.user);
+      } catch (error) {
+        if (isDismissedPopup(error)) {
+          return null;
+        }
+
+        throw error;
+      }
     },
 
     async logout(): Promise<void> {
