@@ -95,9 +95,14 @@ the backend deploy succeeds.
    Create a JSON key and store the full JSON as the Actions
    secret `FIREBASE_SERVICE_ACCOUNT`.
 
-4. In the Firebase console, enable Email/Password auth and add
-   the GitHub Pages host (for example `your-user.github.io`) to
-   **Authorized domains**.
+4. In the Firebase console, enable the Email/Password and Google
+   sign-in providers and add every host the site is served from
+   (the GitHub Pages host such as `your-user.github.io`, plus any
+   custom domain) to **Authorized domains**. Google sign-in uses a
+   pop-up, so it fails on any host missing from that list.
+
+Locally, the Auth emulator shows its own fake Google account
+picker, so no Google setup is needed for `npm run dev`.
 
 The project must be on the Blaze plan. The first Storage rules
 deploy that uses `firestore.get()` may require granting the
