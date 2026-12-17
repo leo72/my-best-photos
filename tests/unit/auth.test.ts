@@ -12,6 +12,7 @@ describe('getSignedInPath', () => {
       id: 'owner',
       email: 'owner@example.com',
       emailVerified: true,
+      hasPassword: true,
     })).toBe('/photos');
   });
 
@@ -20,6 +21,7 @@ describe('getSignedInPath', () => {
       id: 'owner',
       email: 'owner@example.com',
       emailVerified: false,
+      hasPassword: true,
     })).toBe('/verify-email');
   });
 });
