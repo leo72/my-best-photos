@@ -1,10 +1,14 @@
 import { FirebaseError } from 'firebase/app';
 
 const USER_ERROR_MESSAGES: Readonly<Record<string, string>> = {
+  'auth/account-exists-with-different-credential':
+    'An account already exists for this email. Sign in with your password',
   'auth/email-already-in-use':
     'An account already exists for this email',
   'auth/invalid-credential': 'Invalid email or password',
   'auth/invalid-email': 'Enter a valid email address',
+  'auth/popup-blocked':
+    'Allow pop-ups for this site to continue with Google',
   'auth/wrong-password': 'Current password is incorrect',
   'auth/requires-recent-login':
     'Sign in again before changing your password',
