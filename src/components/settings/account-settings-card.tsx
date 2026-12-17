@@ -66,7 +66,12 @@ export function AccountSettingsCard() {
         />
       </label>
 
-      {isEditingPassword ? (
+      {user && !user.hasPassword ? (
+        <p className="mt-4 mb-0 text-sm text-slate-500">
+          You sign in with Google, so there is no password to
+          change.
+        </p>
+      ) : isEditingPassword ? (
         <form
           className="mt-4 grid gap-3"
           onSubmit={handleChangePassword}
